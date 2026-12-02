@@ -7,7 +7,7 @@ A personal AI agent built on the Claude API that combines **productivity**
 - [x] Core agent loop
 - [x] Tool system
 - [x] Web research (built-in search + page reader)
-- [ ] Report saving
+- [x] Report saving + research mode
 - [ ] Productivity module (calendar, email, tasks)
 - [ ] Scheduled daily brief
 - [ ] Web dashboard
@@ -21,11 +21,18 @@ cp .env.example .env           # then add your API key
 python main.py
 ```
 
+## Usage
+```bash
+python main.py                       # chat
+python main.py research "a topic"    # saves a report to data/reports/
+```
+
 ## Structure
 ```
 main.py          command-line interface
 agent/core.py    the agent loop
 agent/tools.py   tool registry + tools
+agent/research.py research mode (search, read, write, save)
 ```
 
 ## Adding a tool

@@ -15,11 +15,13 @@ DEFAULT_SYSTEM = (
 
 class Agent:
     def __init__(self, registry: ToolRegistry, system: str = DEFAULT_SYSTEM,
-                 use_web_search: bool = True, max_steps: int = 10, verbose: bool = True):
+                 use_web_search: bool = True, max_steps: int = 10, verbose: bool = True,
+                 max_tokens: int = 2000):
         self.client = Anthropic()  # reads ANTHROPIC_API_KEY from the environment
         self.registry = registry
         self.system = system
         self.max_steps = max_steps
+        self.max_tokens = max_tokens
         self.verbose = verbose
         self.messages = []  # conversation memory for this session
 
@@ -34,7 +36,7 @@ class Agent:
         for _ in range(self.max_steps):
             response = self.client.messages.create(
                 model=MODEL,
-                max_tokens=2000,
+                max_tokens=self.max_tokens,
                 system=self.system,
                 tools=self.tools,
                 messages=self.messages,

@@ -4,8 +4,14 @@ To add a new ability later (calendar, email, notes...), write a function,
 decorate it with @registry.tool(...), and the agent can use it. Nothing
 else needs to change.
 """
+import datetime
+import pathlib
+import re
+
 import requests
 from bs4 import BeautifulSoup
+
+REPORTS_DIR = pathlib.Path(__file__).resolve().parent.parent / "data" / "reports"
 
 
 class ToolRegistry:
@@ -60,3 +66,24 @@ def fetch_url(url: str) -> str:
         tag.decompose()
     text = " ".join(soup.get_text(separator=" ").split())
     return text[:8000]
+
+
+@registry.tool(
+    name="save_report",
+    description="Save a finished research report as a Markdown file. "
+                "Call this once, at the end, with the complete report text.",
+    input_schema={
+        "type": "object",
+        "properties": {
+            "title": {"type": "string", "description": "Short report title"},
+            "content": {"type": "string", "description": "Full report in Markdown"},
+        },
+        "required": ["title", "content"],
+    },
+)
+def save_report(title: str, content: str) -> str:
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60] or "report"
+    path = REPORTS_DIR / f"{datetime.date.today()}-{slug}.md"
+    path.write_text(f"# {title}\n\n{content}\n", encoding="utf-8")
+    return f"Saved to {path}"
