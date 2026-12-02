@@ -4,9 +4,12 @@
   python main.py research "a topic"   run a full research report
   python main.py tasks                show your open tasks
   python main.py brief ["topics"]     tasks + news in one morning brief
+  python main.py latest               show the most recent saved brief
 In chat you can also type:  /research a topic   or   /brief
 """
 import sys
+
+sys.stdout.reconfigure(errors="replace")  # never crash on odd characters
 
 from dotenv import load_dotenv
 
@@ -16,12 +19,17 @@ from agent import Agent
 from agent.brief import run_brief
 from agent.productivity import list_tasks
 from agent.research import run_research
-from agent.tools import registry
+from agent.tools import REPORTS_DIR, registry
 
 
 def main():
     if len(sys.argv) == 2 and sys.argv[1] == "tasks":
         print(list_tasks("open"))
+        return
+
+    if len(sys.argv) == 2 and sys.argv[1] == "latest":
+        briefs = sorted(REPORTS_DIR.glob("*-daily-brief.md"))
+        print(briefs[-1].read_text(encoding="utf-8") if briefs else "No briefs yet.")
         return
 
     if len(sys.argv) >= 2 and sys.argv[1] == "brief":
