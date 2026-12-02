@@ -10,7 +10,8 @@ A personal AI agent built on the Claude API that combines **productivity**
 - [x] Report saving + research mode
 - [x] Task list (add, list, complete; notes to tasks)
 - [ ] Calendar and email
-- [ ] Scheduled daily brief
+- [x] Daily brief (on demand)
+- [ ] Run the brief automatically each morning
 - [ ] Web dashboard
 
 ## Setup
@@ -27,7 +28,11 @@ python main.py
 python main.py                       # chat
 python main.py research "a topic"    # saves a report to data/reports/
 python main.py tasks                 # show open tasks
+python main.py brief                 # morning brief: tasks + news
+python main.py brief "topic, topic"  # brief with your own news topics
 ```
+
+Optional: set `BRIEF_TOPICS=topic one, topic two` in `.env` to choose default news topics.
 
 ## Structure
 ```
@@ -36,6 +41,7 @@ agent/core.py    the agent loop
 agent/tools.py   tool registry + tools
 agent/research.py research mode (search, read, write, save)
 agent/productivity.py task list tools
+agent/brief.py    daily brief (tasks + news)
 ```
 
 ## Adding a tool
