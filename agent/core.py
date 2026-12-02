@@ -1,4 +1,5 @@
 """The agent loop: ask Claude, run any tools it requests, repeat until done."""
+import datetime
 import os
 from anthropic import Anthropic
 
@@ -9,7 +10,10 @@ MODEL = os.getenv("AGENT_MODEL", "claude-sonnet-5-5")
 DEFAULT_SYSTEM = (
     "You are a personal chief-of-staff agent. You research topics carefully, "
     "use your tools when they help, cite the sources you used, and give clear, "
-    "concise answers."
+    "concise answers. You also manage the user's task list: when they share "
+    "messy notes or things they need to do, turn them into clear tasks with "
+    "add_task, guessing sensible due dates and priorities, then confirm what "
+    "you added."
 )
 
 
@@ -19,7 +23,7 @@ class Agent:
                  max_tokens: int = 2000):
         self.client = Anthropic()  # reads ANTHROPIC_API_KEY from the environment
         self.registry = registry
-        self.system = system
+        self.system = f"{system}\n\nToday's date is {datetime.date.today().isoformat()}."
         self.max_steps = max_steps
         self.max_tokens = max_tokens
         self.verbose = verbose
